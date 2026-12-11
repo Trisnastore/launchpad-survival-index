@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad Survival Index — How long do Solana launches live?</title>
+<meta name="description" content="A live cohort study of Solana token launches: what share still have real liquidity after 7 and 30 days, by launchpad. Data by CoinGecko API.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">◉</div>
+    <div>
+      <h1>Launchpad Survival Index</h1>
+      <p class="tagline">How long do Solana launches actually live?</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="modeBadge" class="badge badge-demo">DEMO DATA</span>
+    <button id="configBtn" class="btn btn-ghost" type="button">API key</button>
+    <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
+  </div>
+</header>
+
+<section id="configPanel" class="config hidden" aria-label="API configuration">
+  <h2>CoinGecko API configuration</h2>
+  <p>Paste a CoinGecko API key to switch from demo data to live Solana onchain data.
+     The key is stored only in your browser (<code>localStorage</code>) and sent only to CoinGecko.
+     Analyst/Pro keys use <code>pro-api.coingecko.com</code>; Demo keys use <code>api.coingecko.com</code>.</p>
+  <div class="config-row">
+    <input id="apiKeyInput" type="password" placeholder="CG-…" autocomplete="off" spellcheck="false">
+    <select id="planSelect" aria-label="API plan">
+      <option value="pro">Analyst / Pro</option>
+      <option value="demo">Demo (free)</option>
+    </select>
+    <button id="saveKeyBtn" class="btn" type="button">Save &amp; go live</button>
+    <button id="clearKeyBtn" class="btn btn-ghost" type="button">Use demo data</button>
+  </div>
+  <p id="configMsg" class="config-msg" role="status"></p>
+</section>
+
+<main>
+  <section class="hero">
+    <p class="hero-kicker">A cohort study of Solana's long tail</p>
+    <h2 id="heroHeadline">Most Solana launches are dead within a week.</h2>
+    <p id="heroSub" class="hero-sub">Loading pool cohorts…</p>
+  </section>
+
+  <section class="kpis" aria-label="Key survival numbers">
+    <article class="kpi"><span class="kpi-label">Pools sampled</span><strong id="kpiSampled">—</strong><span class="kpi-note" id="kpiSampledNote">across Solana DEXes</span></article>
+    <article class="kpi"><span class="kpi-label">Alive after 7 days</span><strong id="kpiAlive7">—</strong><span class="kpi-note">reserve ≥ $1k &amp; 24h vol ≥ $100</span></article>
+    <article class="kpi"><span class="kpi-label">Alive after 30 days</span><strong id="kpiAlive30">—</strong><span class="kpi-note">the long-tail survivors</span></article>
+    <article class="kpi"><span class="kpi-label">Median reserve, alive</span><strong id="kpiMedianReserve">—</strong><span class="kpi-note" id="kpiMedianNote">vs dead pools</span></article>
+  </section>
+
+  <section class="grid">
+    <article class="card card-wide">
+      <div class="card-head">
+        <h3>Survival curve by pool age</h3>
+        <span class="card-sub">share of sampled pools still alive in each age bucket</span>
+      </div>
+      <div id="curveChart" class="chart" role="img" aria-label="Survival curve chart"></div>
+      <div id="curveLegend" class="legend"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <h3>The shareable stat</h3>
+        <span class="card-sub">auto-written from the current cohort</span>
+      </div>
+      <blockquote id="insightText" class="insight">—</blockquote>
+      <button id="copyInsightBtn" class="btn btn-ghost" type="button">Copy for post / newsletter</button>
+      <span id="copyMsg" class="copy-msg" role="status"></span>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>Survival by launchpad / DEX</h3>
+      <span class="card-sub">where a launch happens vs. how long it lives</span>
+    </div>
+    <div class="table-wrap">
+      <table id="dexTable">
+        <thead><tr>
+          <th>Launchpad / DEX</th><th>Sampled</th><th>Alive now</th><th>Alive ≥7d cohort</th>
+          <th>Alive ≥30d cohort</th><th>Median reserve</th><th>Median 24h volume</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="card-head"><h3>🏆 Oldest survivors</h3><span class="card-sub">still liquid after 30+ days</span></div>
+      <ul id="survivorList" class="pool-list"></ul>
+    </article>
+    <article class="card">
+      <div class="card-head"><h3>🪦 The graveyard</h3><span class="card-sub">launched, then liquidity vanished</span></div>
+      <ul id="graveyardList" class="pool-list"></ul>
+    </article>
+  </section>
+
+  <section class="card method">
+    <h3>Methodology</h3>
+    <ul>
+      <li><strong>Alive</strong> = pool reserve ≥ $1,000 <em>and</em> 24h volume ≥ $100 at sample time. Below that, a pool is economically dead: you cannot exit size without destroying the price.</li>
+      <li><strong>Cohorts</strong> bucket sampled pools by age (pool creation time). The ≥7d / ≥30d columns only count pools old enough to have had the chance to die.</li>
+      <li><strong>Sampling:</strong> live mode pages through CoinGecko onchain <code>new_pools</code>, <code>trending_pools</code> and top pools on Solana, plus the Analyst <code>megafilter</code> for older, deeper pools — then deduplicates by pool address. It is a sample of the long tail, not a census; the sample size is always shown.</li>
+      <li><strong>Demo mode</strong> uses a clearly-labelled synthetic dataset shaped like real Solana launch distributions so the story can be evaluated without a key. No demo number is presented as live.</li>
+    </ul>
+    <p class="attribution">Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> · Solana onchain pools · Built for the CoinGecko × Superteam “Long Tail” hackathon, Analytics track.</p>
+    <p id="updatedAt" class="updated"></p>
+  </section>
+</main>
+
+<footer>
+  <span>Launchpad Survival Index</span>
+  <span>Data by CoinGecko API</span>
+</footer>
+
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
