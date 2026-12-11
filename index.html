@@ -107,7 +107,7 @@
     <ul>
       <li><strong>Alive</strong> = pool reserve ≥ $1,000 <em>and</em> 24h volume ≥ $100 at sample time. Below that, a pool is economically dead: you cannot exit size without destroying the price.</li>
       <li><strong>Cohorts</strong> bucket sampled pools by age (pool creation time). The ≥7d / ≥30d columns only count pools old enough to have had the chance to die.</li>
-      <li><strong>Sampling:</strong> live mode pages through CoinGecko onchain <code>new_pools</code>, <code>trending_pools</code> and top pools on Solana, plus the Analyst <code>megafilter</code> for older, deeper pools — then deduplicates by pool address. It is a sample of the long tail, not a census; the sample size is always shown.</li>
+      <li><strong>Sampling:</strong> live (Analyst) mode samples age-window cohorts through the CoinGecko onchain <code>megafilter</code> — six windows from under a day to 60 days, ordered by creation time only, with no reserve, volume or trending filter, so older cohorts are not just the pools that already won. The <code>new_pools</code>/<code>trending_pools</code> path remains only as a Demo-plan fallback. Pools are deduplicated by address; it is a sample of the long tail, not a census, and the sample size is always shown.</li>
       <li><strong>Demo mode</strong> uses a clearly-labelled synthetic dataset shaped like real Solana launch distributions so the story can be evaluated without a key. No demo number is presented as live.</li>
     </ul>
     <p class="attribution">Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> · Solana onchain pools · Built for the CoinGecko × Superteam “Long Tail” hackathon, Analytics track.</p>
